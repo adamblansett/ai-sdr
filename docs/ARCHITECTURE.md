@@ -20,7 +20,7 @@ Open-source, self-hosted AI Sales Development Representative platform for multi-
 
 ## API Surface (`/api/v1`)
 
-- **Health, Auth & Metrics:** `/health`, `/health/live`, `/health/ready`, `/auth/me`, `/auth/dev-token`, `/auth/register`, `/auth/login`, `/auth/users`, `/overview`, `/metrics`, `/metrics/prometheus`
+- **Health, Auth & Metrics:** `/health`, `/health/live`, `/health/ready`, `/auth/me`, `/auth/dev-token`, `/auth/register`, `/auth/login`, `/auth/users`, `/overview`, `/metrics`, `/metrics/prometheus` (plus root `GET /metrics` Prometheus scrape alias)
 - **Prospecting & Retrieval:** `/prospecting/accounts`, `/prospecting/accounts/{id}/signals`, `/prospecting/accounts/{id}/research`, `/prospecting/contacts`, `/prospecting/contacts/import-csv`, `/prospecting/suppressions`, `/retrieval/documents`, `/retrieval/search`
 - **Qualification:** `/qualification/records`, `/qualification/evaluate`
 - **Sequences & Replies:** `/sequences`, `/sequences/generate`, `/sequences/touches/{id}`, `/sequences/touches/{id}/send`, `/sequences/replies`, `/sequences/replies/inbound`

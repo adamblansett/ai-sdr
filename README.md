@@ -2,7 +2,7 @@
 
 > Open-source, self-hosted AI Sales Development Representative platform for multi-channel outbound prospecting, lead qualification, personalized sequences, and CRM pipeline hygiene.
 
-**Roadmap Stage:** Phase 1 & Phase 2 — Autonomous Operations & Enterprise Hardening · **Status:** Implemented & Audited
+**Roadmap Stage:** Phase 1 & Phase 2 — Autonomous Operations & Enterprise Hardening (`v1.1.0`) · **Status:** Implemented, Hardened & E2E Verified
 
 ## Implemented Capabilities
 
@@ -10,8 +10,8 @@
 - **Lead Qualification (`backend/app/qualification/`):** Customizable 5-dimension ICP rubric scoring, buying-intent tiering (`high`/`medium`/`low`/`disqualified`), grade assignment (`A`–`D`), deterministic BANT & MEDDIC extraction, and signal + semantic evidence citations.
 - **Personalized Sequences, Email Delivery & Inbound Replies (`backend/app/sequences/`):** Grounded multi-touch drafts with mandatory unsubscribe footers, manager-gated send dispatch via pluggable providers (`mock`, `smtp`, `resend`, `sendgrid`), scheduled follow-up timestamps, and automated inbound reply classification (`unsubscribe`, `interested`, `ooo`, `objection`, `neutral`) that auto-suppresses opt-outs.
 - **CRM Pipeline Hygiene & Bi-Directional Sync (`backend/app/crm_sync/`):** Deal stage hygiene scoring, duplicate contact detection with opt-out-preserving HITL merges, AI next-step synthesis, idempotent HMAC-verified inbound CRM webhooks, and idempotent outbound CRM sync connectors (`mock`, `hubspot`, `salesforce`).
-- **Background Workers & Hardening (`backend/app/workers/`, `backend/app/core/`, `backend/app/audit/`):** Inline or Celery + Redis scheduled sweeps (`crm_hygiene_sweep`, `sequence_followup_sweep`), `scrypt`-hashed persisted user auth (`POST /api/v1/auth/register`, `POST /api/v1/auth/login`), Redis/in-memory rate limiting (`RATE_LIMIT_ENABLED`), OpenTelemetry tracing hooks + Prometheus metrics (`/api/v1/metrics/prometheus`), outbound cloud PII scrubbing, and an immutable SHA-256 hash-chained audit trail.
-- **Multi-Tab Operations Workspace (`frontend/src/`):** React 18 + TypeScript + Tailwind UI with JWT sign-in, role switching, semantic evidence search, HITL approval queues, inbound reply simulation, outbound CRM sync, worker sweep triggers, and live metrics.
+- **Background Workers & Hardening (`backend/app/workers/`, `backend/app/core/`, `backend/app/audit/`):** Inline or Celery + Redis scheduled sweeps (`crm_hygiene_sweep`, `sequence_followup_sweep`), `scrypt`-hashed persisted user auth (`POST /api/v1/auth/register`, `POST /api/v1/auth/login`), Redis/in-memory rate limiting (`RATE_LIMIT_ENABLED`), OpenTelemetry tracing hooks + rate-limit-exempt Prometheus metrics (`GET /metrics` and `GET /api/v1/metrics/prometheus`, including the live `ai_sdr_audit_chain_valid` integrity gauge), outbound cloud PII scrubbing, and an immutable SHA-256 hash-chained audit trail.
+- **Multi-Tab Operations Workspace & Playwright E2E (`frontend/src/`, `frontend/e2e/`):** React 18 + TypeScript + Tailwind UI with JWT sign-in, role switching, semantic evidence search, HITL approval queues, inbound reply simulation, outbound CRM sync, worker sweep triggers, live metrics, and Chromium Playwright E2E regression coverage.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for module details, API routes, and security invariants.
 
@@ -38,7 +38,7 @@ mypy app
 pytest -v
 ```
 
-### Frontend (Local Dev & Tests)
+### Frontend (Local Dev, Unit & Playwright E2E Tests)
 
 ```bash
 cd frontend
@@ -46,12 +46,14 @@ npm ci
 npm run dev
 ```
 
-Verify typecheck, unit tests, and production bundle:
+Verify typecheck, unit tests, production bundle, and Chromium Playwright E2E tests:
 
 ```bash
 npx tsc --noEmit
 npm run test
 npm run build
+npx playwright install chromium
+npm run test:e2e
 ```
 
 ### Docker Compose
