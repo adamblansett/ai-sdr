@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -11,6 +11,7 @@ from app.audit.schemas import (
 )
 from app.audit.service import decide_approval, verify_audit_chain
 from app.core.auth import Actor, get_current_actor, require_roles
+from app.core.telemetry import MetricsRegistry
 from app.db.models import ApprovalRequest, AuditEvent
 from app.db.session import get_db
 from app.llm.pii import RedactionResult, redact_pii
@@ -66,12 +67,17 @@ async def list_audit_events(
 
 @router.get("/verify", response_model=AuditChainVerifyOut)
 async def verify_audit_chain_endpoint(
+    request: Request,
     actor: Actor = Depends(get_current_actor),
     db: AsyncSession = Depends(get_db),
 ) -> AuditChainVerifyOut:
     """Verify SHA-256 linkage across the entire audit trail."""
     _ = actor
-    return await verify_audit_chain(db)
+    result = await verify_audit_chain(db)
+    metrics = getattr(request.app.state, "metrics", None)
+    if isinstance(metrics, MetricsRegistry):
+        metrics.set_gauge("audit_chain_valid", 1 if result.valid else 0)
+    return result
 
 
 @router.post("/pii-preview", response_model=RedactionResult)

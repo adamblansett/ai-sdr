@@ -10,6 +10,7 @@ from app.core.config import Settings
 from app.core.telemetry import MetricsRegistry
 
 _EXEMPT_PREFIXES = (
+    "/metrics",
     "/api/v1/health",
     "/api/v1/metrics",
 )

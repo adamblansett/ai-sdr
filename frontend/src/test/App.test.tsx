@@ -20,7 +20,7 @@ function buildApiMock() {
         status: 'ok',
         service: 'ai-sdr',
         app_name: 'AI SDR',
-        version: '0.2.0',
+        version: '1.1.0',
         environment: 'test',
         llm_provider: 'mock',
         database: 'ok',
